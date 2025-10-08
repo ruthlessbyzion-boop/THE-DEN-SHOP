@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>The Den — Private Shop</title>
+<style>
+:root{
+  --bg:#0a0a0a; --panel:#111; --muted:#a0a0a0; --accent:#4b0082; --accent-2:#2b1b2b; --card:#1a1a1a;
+  --title-font: 'Cinzel', 'Times New Roman', serif;
+  --ui-font: 'Inter', Arial, sans-serif;
+}
+
+/* ===== Main Background ===== */
+html, body {
+  height:100%;
+  margin:0;
+  font-family:var(--ui-font);
+  background: linear-gradient(rgba(10,10,10,0.8), rgba(17,17,17,0.9)), url('image.jpg') no-repeat center center fixed;
+  background-size: cover;
+  color:#eee;
+}
+
+.wrap{max-width:980px;margin:36px auto;padding:24px;position:relative; z-index:10}
+header{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.logo{width:72px;height:72px;border-radius:8px;background:linear-gradient(180deg, rgba(75,0,130,0.2), rgba(0,0,0,0.0));display:flex;align-items:center;justify-content:center;font-family:var(--title-font);font-size:22px;color:var(--accent)}
+h1{font-family:var(--title-font);font-size:28px;margin:0;color:#f0f0f0;letter-spacing:1px}
+p.lead{color:var(--muted);margin-top:6px}
+
+/* ===== Membership Gate ===== */
+#gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.9));z-index:40}
+.gate-card{width:92%;max-width:520px;background:linear-gradient(180deg, rgba(20,20,30,0.95), rgba(15,15,25,0.95));border:1px solid rgba(255,255,255,0.05);padding:30px;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,0.7);text-align:center}
+.gate-card h2{font-family:var(--title-font);margin:0 0 8px 0;color:#eee}
+.gate-card p{color:var(--muted);margin:0 0 18px 0}
+.pw{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.pw input{padding:12px 14px;border-radius:8px;border:1px solid #222;background:#111;color:#eee;width:240px}
+.pw button{padding:12px 18px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+.pw small{display:block;margin-top:10px;color:#888}
+.error{color:#ff6b6b;margin-top:8px}
+
+/* ===== Product Grid & Cards ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:18px}
+.card{
+  background: rgba(26,26,26,0.75); /* Transparent */
+  padding:14px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,0.05);
+  box-shadow:0 4px 14px rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  position: relative;
+  z-index:1;
+}
+.card:hover{
+  transform: translateY(-4px);
+  box-shadow:0 8px 24px rgba(75,0,130,0.6);
+  border-color: rgba(75,0,130,0.5);
+}
+.card h3{
+  font-family: var(--title-font);
+  font-size:18px;
+  margin: 0 0 6px 0;
+  text-shadow: 0 0 4px rgba(75,0,130,0.8);
+}
+.muted{color:var(--muted);font-size:14px}
+.price{font-weight:700;margin-top:8px}
+.qty{margin-top:10px;display:flex;gap:8px;align-items:center}
+.qty input{width:70px;padding:8px;border-radius:8px;border:1px solid #222;background:#111;color:#eee}
+.btn{display:inline-block;margin-top:12px;padding:10px 12px;border-radius:8px;border:0;background:var(--accent);color:#fff;text-decoration:none;cursor:pointer}
+footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
+.cat{margin-top:18px;margin-bottom:8px;color:#f1f1f1;font-family:var(--title-font);font-size:20px}
+
+/* ===== Section Background Images ===== */
+#outdoorGrid {background: linear-gradient(rgba(10,10,10,0.7), rgba(17,17,17,0.8)), url('outdoor.jpg') center/cover no-repeat; padding:10px; border-radius:12px;}
+#greenhouseGrid {background: linear-gradient(rgba(10,10,10,0.7), rgba(17,17,17,0.8)), url('greenhouse.jpg') center/cover no-repeat; padding:10px; border-radius:12px;}
+#indoorGrid {background: linear-gradient(rgba(10,10,10,0.7), rgba(17,17,17,0.8)), url('indoor.jpg') center/cover no-repeat; padding:10px; border-radius:12px;}
+
+@media(max-width:520px){.pw input{width:160px}}
+
+/* ===== Particle Canvas ===== */
+#particleCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index:0;
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Particle Background ===== -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- ===== Membership Gate ===== -->
+<div id="gate">
+  <div class="gate-card">
+    <div class="logo">DEN</div>
+    <h2>Enter The Den</h2>
+    <p>Members-only access. Enter your membership code to continue.</p>
+
+    <div class="pw">
+      <input id="memberInput" placeholder="Membership code" aria-label="membership" />
+      <button id="submitMember">Verify</button>
+    </div>
+    <div id="memberError" class="error" style="display:none">Invalid membership code.</div>
+
+    <div id="passwordSection" style="display:none; margin-top:18px;">
+      <input id="passwordInput" placeholder="Site password" aria-label="password" />
+      <button id="submitPw">Enter</button>
+      <div id="pwError" class="error" style="display:none">Incorrect password.</div>
+      <small>Private shop — mystical and chilled. ✨</small>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Main Shop ===== -->
+<div class="wrap">
+  <header>
+    <div class="logo">DEN</div>
+    <div>
+      <h1>The Den — Private Shop</h1>
+      <p class="lead">Chilled, dark, and a touch mystical — tattoos & cannabis.</p>
+    </div>
+  </header>
+
+  <main id="shop" style="display:none">
+    <div class="cat">Outdoor</div>
+    <div class="grid" id="outdoorGrid"></div>
+
+    <div class="cat">Greenhouse</div>
+    <div class="grid" id="greenhouseGrid"></div>
+
+    <div class="cat">Indoor — Royal Reserve</div>
+    <div class="grid" id="indoorGrid"></div>
+
+    <div class="cat">Tattoo Specials</div>
+    <div class="grid" id="tattooGrid"></div>
+
+    <div class="cat">Combos — Ink & Bud</div>
+    <div class="grid" id="comboGrid"></div>
+
+    <footer>
+      Orders go directly to WhatsApp — you'll receive a payment link after you place an order.
+    </footer>
+  </main>
+</div>
+
+<script>
+// ===== Membership Codes =====
+const MEMBERS = ['AKEER','KEISHIA','MYRA','NIRASHA','BRANDON','JONO','VIJESHNI','NIRVANA','OJ','SION'];
+
+// ===== Config =====
+const CONFIG = {
+  PASSWORD: 'THED3N',
+  WHATSAPP_NUMBER: '27684968895',
+  STUDIO_NAME: 'The Den',
+  PRODUCTS: {
+    outdoor: [
+      {id:'out1', title:'Orange Cookies', desc:'Light, couch-friendly, uplifting effects perfect for chilling after a long day.', price:10, unit:'each'},
+      {id:'out2', title:'Northern Lights', desc:'Smooth and relaxing, gently eases tension and promotes calmness.', price:25, unit:'each'}
+    ],
+    greenhouse: [
+      {id:'gh1', title:'Lemon Haze', desc:'Citrus aroma, smooth smoke; energizing and creative effects.', price:40, unit:'1g'},
+      {id:'gh2', title:'White Widow', desc:'Classic hybrid, relaxing and mildly euphoric.', price:50, unit:'1.5g'},
+      {id:'gh3', title:'Blue Dream', desc:'Balanced and euphoric; helps with focus and relaxation.', price:70, unit:'2g'},
+      {id:'gh4', title:'Gelato', desc:'Sweet and potent; mood-lifting and calming.', price:40, unit:'1g'},
+      {id:'gh5', title:'Strawberry Cough', desc:'Fruity aroma; energizing and uplifting, great for social sessions.', price:50, unit:'1.5g'},
+      // Sold out
+      {id:'gh6', title:'Forbidden Fruit', desc:'Exotic flavor, limited; soothing and relaxing effects.', price:0, unit:'Sold Out', soldOut:true},
+      {id:'gh7', title:'OG Kush', desc:'Classic, strong aroma; heavy relaxation and stress relief.', price:0, unit:'Sold Out', soldOut:true},
+      {id:'gh8', title:'Super Silver Haze', desc:'Energizing and uplifting, legendary cerebral high.', price:0, unit:'Sold Out', soldOut:true},
+      {id:'gh9', title:'Pineapple Express', desc:'Sweet tropical flavor; euphoric and balanced effects.', price:0, unit:'Sold Out', soldOut:true}
+    ],
+    indoor: [
+      {id:'in1', title:'Royal Reserve', desc:'Premium indoor-grade, smooth and refined; calming, luxurious experience.', price:100, unit:'1g'}
+    ],
+    tattoos: [
+      {id:'tat1', title:'Mini Mystic Symbol', desc:'Small, dark fine-line design.', price:350, unit:'tattoo'},
+      {id:'tat2', title:'Ethereal Sleeve Accent', desc:'Partial sleeve, chilled mystical theme.', price:1200, unit:'tattoo'},
+      {id:'tat3', title:'Neon Script Charm', desc:'Custom lettering with a mystical vibe.', price:800, unit:'tattoo'}
+    ],
+    combos: [
+      {id:'combo1', title:'Ink & Bud — Tattoo + Pre-roll', desc:'Private tattoo session + pre-roll.', price:800, unit:'combo'},
+      {id:'combo2', title:'Half day — Tattoo + Pre-roll', desc:'Private half day tattoo session + 2 pre-roll.', price:1500, unit:'combo'},
+      {id:'combo3', title:'Full day — Tattoo + Pre-roll', desc:'Private full day tattoo session + 4 pre-roll.', price:2500, unit:'combo'},
+      {id:'combo4', title:'The Den Date — Tattoo + Pre-roll', desc:'Private tattoo session for couples or besties + 2 pre-roll.', price:800, unit:'combo'},
+      {id:'combo5', title:'Group Therapy — Tattoo + Pre-roll', desc:'Private tattoo session for 5 (approx 4.5cm each) + 5g Bud or 5 pre-rolls.', price:1200, unit:'combo'}
+    ]
+  }
+};
+
+// ===== Particle Background =====
+const canvas = document.getElementById('particleCanvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+const colors = ['rgba(75,0,130,0.6)','rgba(138,43,226,0.4)','rgba(148,0,211,0.5)'];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function createParticles(num=80){
+  particles = [];
+  for(let i=0;i<num;i++){
+    particles.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      radius: Math.random()*3+1,
+      speedY: Math.random()*0.3+0.1,
+      speedX: (Math.random()-0.5)*0.2,
+      color: colors[Math.floor(Math.random()*colors.length)]
+    });
+  }
+}
+createParticles();
+
+function animateParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(let p of particles){
+    p.y -= p.speedY;
+    p.x += p.speedX;
+    if(p.y < 0) p.y = canvas.height;
+    if(p.x < 0) p.x = canvas.width;
+    if(p.x > canvas.width) p.x = 0;
+
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+  }
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ===== Functions =====
+function formatR(n){return 'R'+Number(n).toFixed(0)}
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/\"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function makeCard(product){
+  const card=document.createElement('div'); card.className='card';
+  const isSold=product.soldOut;
+  card.innerHTML=`
+    <h3>${product.title} ${isSold?'— Sold Out':''}</h3>
+    <div class="muted">${product.desc}</div>
+    <div class="price">${isSold?'—':formatR(product.price)} <span style="font-weight:400;color:var(--muted);">${product.unit}</span></div>
+    <div class="qty">
+      <label style="color:var(--muted);font-size:13px">Qty</label>
+      <input type="number" min="1" value="1" data-id="${product.id}" data-price="${product.price}" class="qtyInput" ${isSold?'disabled':''}/>
+    </div>
+    <button class="btn orderBtn" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${product.price}" ${isSold?'disabled':''}>${isSold?'Sold Out':'Order'}</button>
+  `;
+  return card;
+}
+
+function renderProducts(){
+  const outGrid=document.getElementById('outdoorGrid'); CONFIG.PRODUCTS.outdoor.forEach(p=>outGrid.appendChild(makeCard(p)));
+  const ghGrid=document.getElementById('greenhouseGrid'); CONFIG.PRODUCTS.greenhouse.forEach(p=>ghGrid.appendChild(makeCard(p)));
+  const inGrid=document.getElementById('indoorGrid'); CONFIG.PRODUCTS.indoor.forEach(p=>inGrid.appendChild(makeCard(p)));
+  const tatGrid=document.getElementById('tattooGrid'); CONFIG.PRODUCTS.tattoos.forEach(p=>tatGrid.appendChild(makeCard(p)));
+  const comboGrid=document.getElementById('comboGrid'); CONFIG.PRODUCTS.combos.forEach(p=>comboGrid.appendChild(makeCard(p)));
+}
+
+function listenOrders(){
+  document.body.addEventListener('click', function(e){
+    if(e.target.classList.contains('orderBtn')){
+      const id=e.target.dataset.id; const title=e.target.dataset.title; const price=Number(e.target.dataset.price);
+      const input=document.querySelector(`.qtyInput[data-id="${id}"]`); const qty=Math.max(1, Number(input.value||1)); const total=price*qty;
+      const lines=[]; lines.push(`Order from ${CONFIG.STUDIO_NAME}`); lines.push(`Product: ${title}`); lines.push(`Quantity: ${qty}`);
+      lines.push(`Unit price: R${price}`); lines.push(`Total: R${total}`); lines.push('Please confirm availability and send payment link.');
+      const text=encodeURIComponent(lines.join('%0A')); const waNumber=CONFIG.WHATSAPP_NUMBER;
+      const url=`https://wa.me/${waNumber}?text=${text}`; window.open(url,'_blank');
+    }
+  })
+}
+
+// ===== Gate Logic =====
+const gate=document.getElementById('gate'); const shop=document.getElementById('shop'); 
+const memberInput=document.getElementById('memberInput'); const submitMember=document.getElementById('submitMember'); 
+const memberError=document.getElementById('memberError'); const passwordSection=document.getElementById('passwordSection'); 
+const pwInput=document.getElementById('passwordInput'); const submitPw=document.getElementById('submitPw'); 
+const pwError=document.getElementById('pwError');
+
+submitMember.addEventListener('click', verifyMember); memberInput.addEventListener('keydown', function(e){ if(e.key==='Enter') verifyMember(); });
+function verifyMember(){
+  const val=memberInput.value.trim().toUpperCase();
+  if(MEMBERS.includes(val)){ passwordSection.style.display='block'; memberInput.disabled=true; submitMember.disabled=true; sessionStorage.setItem('den_member', val); } 
+  else { memberError.style.display='block'; setTimeout(()=>memberError.style.display='none',2200); }
+}
+
+submitPw.addEventListener('click', unlock); pwInput.addEventListener('keydown', function(e){ if(e.key==='Enter') unlock(); });
+function unlock(){
+  const val=pwInput.value.trim();
+  if(val===CONFIG.PASSWORD){ gate.style.display='none'; shop.style.display='block'; renderProducts(); listenOrders(); sessionStorage.setItem('den_unlocked','1'); } 
+  else { pwError.style.display='block'; setTimeout(()=>pwError.style.display='none',2200); }
+}
+
+if(sessionStorage.getItem('den_member')){ memberInput.value=sessionStorage.getItem('den_member'); verifyMember(); }
+if(sessionStorage.getItem('den_unlocked')){ gate.style.display='none'; shop.style.display='block'; renderProducts(); listenOrders(); }
+
+pwInput.placeholder='Enter password';
+</script>
+</body>
+</html>
